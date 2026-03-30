@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phish or Legit? 🎣</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --panel: #111827;
+    --border: #1e2d45;
+    --accent: #00f5c4;
+    --danger: #ff4d6d;
+    --warn: #ffd166;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --safe: #06d6a0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,245,196,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,245,196,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 30px 20px 60px;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .badge {
+    display: inline-block;
+    background: rgba(0,245,196,0.1);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    padding: 5px 14px;
+    border-radius: 2px;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+
+  h1 span { color: var(--accent); }
+
+  .subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 400;
+  }
+
+  /* Score bar */
+  .scorebar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 20px;
+    margin-bottom: 28px;
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+  }
+
+  .score-item { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .score-label { color: var(--muted); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; }
+  .score-val { font-size: 22px; font-weight: 700; color: var(--accent); }
+  .score-val.danger { color: var(--danger); }
+
+  /* Progress bar */
+  .progress-wrap {
+    background: var(--border);
+    border-radius: 2px;
+    height: 4px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #00b4d8);
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  /* Email card */
+  .email-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 24px;
+    animation: slideIn 0.4s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .email-toolbar {
+    background: #0d1524;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.r { background: #ff5f57; }
+  .dot.y { background: #ffbd2e; }
+  .dot.g { background: #28c840; }
+
+  .email-app-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-left: 8px;
+    letter-spacing: 1px;
+  }
+
+  .email-header {
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .email-row {
+    display: flex;
+    gap: 10px;
+    font-size: 13px;
+    margin-bottom: 6px;
+    align-items: flex-start;
+  }
+
+  .email-field {
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    min-width: 50px;
+    padding-top: 1px;
+    text-transform: uppercase;
+  }
+
+  .email-val { color: var(--text); font-size: 13.5px; }
+  .email-subject { font-weight: 700; font-size: 15px; color: white; margin-top: 10px; }
+
+  .email-body {
+    padding: 20px 22px;
+    font-size: 14px;
+    line-height: 1.75;
+    color: #c8d6e5;
+  }
+
+  .email-body a {
+    color: var(--accent);
+    text-decoration: underline;
+    cursor: default;
+  }
+
+  /* Clue highlight */
+  .clue {
+    background: rgba(255,77,109,0.15);
+    border-bottom: 2px solid var(--danger);
+    cursor: pointer;
+    border-radius: 2px;
+    padding: 0 2px;
+    transition: background 0.2s;
+  }
+  .clue:hover { background: rgba(255,77,109,0.3); }
+
+  /* Verdict buttons */
+  .verdict-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .verdict-btn {
+    border: 2px solid;
+    background: transparent;
+    border-radius: 8px;
+    padding: 18px 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .verdict-btn .icon { font-size: 28px; }
+
+  .btn-phish {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+  .btn-phish:hover:not(:disabled) {
+    background: rgba(255,77,109,0.12);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(255,77,109,0.2);
+  }
+
+  .btn-legit {
+    border-color: var(--safe);
+    color: var(--safe);
+  }
+  .btn-legit:hover:not(:disabled) {
+    background: rgba(6,214,160,0.1);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(6,214,160,0.2);
+  }
+
+  .verdict-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; }
+
+  /* Feedback panel */
+  .feedback {
+    border-radius: 10px;
+    padding: 20px 22px;
+    margin-bottom: 20px;
+    display: none;
+    animation: slideIn 0.3s ease;
+  }
+
+  .feedback.show { display: block; }
+
+  .feedback.correct {
+    background: rgba(6,214,160,0.08);
+    border: 1px solid var(--safe);
+  }
+
+  .feedback.wrong {
+    background: rgba(255,77,109,0.08);
+    border: 1px solid var(--danger);
+  }
+
+  .feedback-title {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .feedback.correct .feedback-title { color: var(--safe); }
+  .feedback.wrong .feedback-title { color: var(--danger); }
+
+  .feedback p { font-size: 14px; line-height: 1.65; color: #b0c0d4; }
+  .feedback strong { color: white; }
+
+  /* Red flags list */
+  .red-flags {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .flag-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 13px;
+    color: #b0c0d4;
+  }
+
+  .flag-icon { color: var(--danger); font-size: 14px; flex-shrink: 0; margin-top: 2px; }
+  .flag-icon.good { color: var(--safe); }
+
+  /* Next button */
+  .next-btn {
+    width: 100%;
+    background: var(--accent);
+    color: #0a0e1a;
+    border: none;
+    border-radius: 8px;
+    padding: 16px;
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    display: none;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+
+  .next-btn:hover { background: #00d4aa; transform: translateY(-1px); }
+  .next-btn.show { display: block; animation: slideIn 0.3s ease; }
+
+  /* Results screen */
+  .results {
+    display: none;
+    text-align: center;
+    padding: 40px 20px;
+    animation: slideIn 0.5s ease;
+  }
+
+  .results.show { display: block; }
+
+  .results-emoji { font-size: 72px; margin-bottom: 16px; }
+
+  .results h2 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+
+  .results-score {
+    font-family: 'Space Mono', monospace;
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin: 20px 0;
+  }
+
+  .results-msg { color: var(--muted); font-size: 15px; margin-bottom: 30px; max-width: 400px; margin-left: auto; margin-right: auto; }
+
+  .restart-btn {
+    background: transparent;
+    border: 2px solid var(--accent);
+    color: var(--accent);
+    border-radius: 8px;
+    padding: 14px 40px;
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+
+  .restart-btn:hover { background: rgba(0,245,196,0.1); transform: translateY(-2px); }
+
+  /* Tip tooltip */
+  .tip-bar {
+    background: rgba(255,209,102,0.08);
+    border: 1px solid rgba(255,209,102,0.3);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--warn);
+    margin-bottom: 22px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="badge">🔐 Ashlee Cybersecurity Training</div>
+    <h1>Phish or <span>Legit?</span></h1>
+    <p class="subtitle">Read each email carefully. Is it a scam — or the real deal?</p>
+  </header>
+
+  <div id="gameArea">
+    <div class="scorebar">
+      <div class="score-item">
+        <span class="score-label">Score</span>
+        <span class="score-val" id="scoreDisplay">0</span>
+      </div>
+      <div class="score-item">
+        <span class="score-label">Email</span>
+        <span class="score-val" id="questionDisplay">1 / 7</span>
+      </div>
+      <div class="score-item">
+        <span class="score-label">Missed</span>
+        <span class="score-val danger" id="missedDisplay">0</span>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+    </div>
+
+    <div class="tip-bar">
+      💡 <span id="tipText">Look closely at the sender's email address — scammers often use addresses that look almost right.</span>
+    </div>
+
+    <div class="email-card" id="emailCard">
+      <div class="email-toolbar">
+        <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+        <span class="email-app-label">📨 INBOX</span>
+      </div>
+      <div class="email-header">
+        <div class="email-row">
+          <span class="email-field">From</span>
+          <span class="email-val" id="emailFrom"></span>
+        </div>
+        <div class="email-row">
+          <span class="email-field">To</span>
+          <span class="email-val">you@example.com</span>
+        </div>
+        <div class="email-row">
+          <span class="email-field">Date</span>
+          <span class="email-val" id="emailDate"></span>
+        </div>
+        <div class="email-subject" id="emailSubject"></div>
+      </div>
+      <div class="email-body" id="emailBody"></div>
+    </div>
+
+    <div class="verdict-btns">
+      <button class="verdict-btn btn-phish" onclick="answer('phish')" id="btnPhish">
+        <span class="icon">🎣</span> PHISHING
+      </button>
+      <button class="verdict-btn btn-legit" onclick="answer('legit')" id="btnLegit">
+        <span class="icon">✅</span> LEGITIMATE
+      </button>
+    </div>
+
+    <div class="feedback" id="feedback">
+      <div class="feedback-title" id="feedbackTitle"></div>
+      <p id="feedbackText"></p>
+      <div class="red-flags" id="redFlags"></div>
+    </div>
+
+    <button class="next-btn" id="nextBtn" onclick="nextEmail()">Next Email →</button>
+  </div>
+
+  <div class="results" id="results">
+    <div class="results-emoji" id="resultsEmoji"></div>
+    <h2 id="resultsTitle"></h2>
+    <div class="results-score" id="resultsScore"></div>
+    <p class="results-msg" id="resultsMsg"></p>
+    <button class="restart-btn" onclick="restart()">🔄 Play Again</button>
+  </div>
+
+</div>
+
+<script>
+const emails = [
+  {
+    from: "security-alert@paypa1.com",
+    subject: "⚠️ Urgent: Your account has been limited",
+    date: "Today, 9:14 AM",
+    body: `Dear Valued Customer,<br><br>
+We have detected <strong>unusual activity</strong> on your PayPal account. To restore full access, you must verify your information within <strong>24 hours</strong> or your account will be permanently suspended.<br><br>
+Click below to verify now:<br><br>
+<a href="#">→ Verify My Account Now</a><br><br>
+Failure to act will result in account termination.<br><br>
+Regards,<br>
+PayPal Security Team`,
+    verdict: "phish",
+    explanation: "This is a classic phishing email. Notice the sender's address uses '1' instead of 'l' in 'paypa<strong>1</strong>.com' — a sneaky trick called <strong>typosquatting</strong>. Real companies never threaten to permanently close your account in 24 hours to create panic.",
+    flags: [
+      { bad: true, text: "Fake domain: 'paypa<strong>1</strong>.com' (the letter 'l' replaced with the number '1')" },
+      { bad: true, text: "Urgent threatening language: 'permanently suspended', '24 hours'" },
+      { bad: true, text: "Vague greeting: 'Dear Valued Customer' — PayPal would use your real name" },
+      { bad: true, text: "Pressure to click a link immediately" }
+    ]
+  },
+  {
+    from: "noreply@github.com",
+    subject: "Your pull request was merged",
+    date: "Today, 11:02 AM",
+    body: `Hi Alex,<br><br>
+Your pull request <strong>#847 – Fix login redirect bug</strong> was successfully merged into <code>main</code> by <strong>sarah_dev</strong>.<br><br>
+You can view the changes and deployment status on GitHub:<br><br>
+<a href="#">→ View Pull Request #847</a><br><br>
+Thanks for contributing!<br><br>
+— The GitHub Team`,
+    verdict: "legit",
+    explanation: "This is a legitimate automated notification from GitHub. It uses your real name, refers to a specific pull request number, is sent from the real github.com domain, and doesn't ask for passwords or personal info.",
+    flags: [
+      { bad: false, text: "Sent from the real 'github.com' domain" },
+      { bad: false, text: "Personalised with your name and specific pull request details" },
+      { bad: false, text: "No urgency, no threats, no requests for personal info" },
+      { bad: false, text: "Informational only — nothing to 'verify' or 'confirm'" }
+    ]
+  },
+  {
+    from: "hr-payroll@company-updates.net",
+    subject: "ACTION REQUIRED: Update your direct deposit info",
+    date: "Yesterday, 4:55 PM",
+    body: `Hello Employee,<br><br>
+Our payroll system has been upgraded. <strong>All staff must re-enter their bank details</strong> before Friday or their next paycheck will be delayed.<br><br>
+Please enter your banking information using the secure form below:<br><br>
+<a href="#">→ Update Bank Details Now</a><br><br>
+This is mandatory. Do not ignore this message.<br><br>
+Human Resources`,
+    verdict: "phish",
+    explanation: "Your actual HR department would use your company's official email domain — not a generic domain like 'company-updates.net'. Real payroll changes are announced through official internal systems, not random links in emails asking for your bank details.",
+    flags: [
+      { bad: true, text: "Domain 'company-updates.net' is NOT a real company email" },
+      { bad: true, text: "Vague: 'Hello Employee' — your HR knows your name" },
+      { bad: true, text: "Asking for sensitive banking info via a link" },
+      { bad: true, text: "Artificial deadline and threat of delayed paycheck to create panic" }
+    ]
+  },
+  {
+    from: "no-reply@amazon.com",
+    subject: "Your Amazon order has shipped",
+    date: "Today, 7:30 AM",
+    body: `Hello Jamie,<br><br>
+Your order <strong>#112-4839201-9384756</strong> has shipped and is on its way!<br><br>
+📦 <strong>Wireless Headphones – Sony WH-1000XM5</strong><br>
+Estimated arrival: <strong>Thursday, March 5</strong><br><br>
+<a href="#">→ Track Your Package</a><br><br>
+Thank you for shopping with Amazon.<br><br>
+Amazon Customer Service`,
+    verdict: "legit",
+    explanation: "This has all the marks of a real Amazon shipping notification: it comes from amazon.com, uses your name, includes a real-looking order number, and contains specific product details. It doesn't ask for any personal information.",
+    flags: [
+      { bad: false, text: "Sent from the official amazon.com domain" },
+      { bad: false, text: "Contains your name and a specific order number" },
+      { bad: false, text: "Specific product details — a scammer wouldn't know this" },
+      { bad: false, text: "No urgent action required, no requests for passwords or payment" }
+    ]
+  },
+  {
+    from: "support@netflix-billing-update.com",
+    subject: "Your payment failed — update card to keep streaming",
+    date: "Today, 2:17 AM",
+    body: `Hi there,<br><br>
+We were unable to process your payment for <strong>Netflix</strong>. Your subscription will be <strong>cancelled in 48 hours</strong> unless you update your billing information.<br><br>
+<a href="#">→ Update Payment Now</a><br><br>
+This is your final notice. After this your account data may be deleted.<br><br>
+Netflix Support Team`,
+    verdict: "phish",
+    explanation: "The sender's domain is 'netflix-billing-update.com' — Netflix would only email from 'netflix.com'. Scammers often buy domains that include a brand's name to look convincing. The email was also sent at 2 AM and uses maximum scare tactics.",
+    flags: [
+      { bad: true, text: "'netflix-billing-update.com' is NOT Netflix's real domain" },
+      { bad: true, text: "Sent at 2:17 AM — automated scam systems don't follow business hours" },
+      { bad: true, text: "Extreme urgency: '48 hours', 'final notice', 'data deleted'" },
+      { bad: true, text: "No personalisation — real Netflix emails use your account name" }
+    ]
+  },
+  {
+    from: "alerts@bankofamerica.com",
+    subject: "Security alert: new device sign-in",
+    date: "Today, 10:45 AM",
+    body: `Dear Account Holder,<br><br>
+We noticed a sign-in to your Bank of America account from a <strong>new device</strong>:<br><br>
+📍 Location: <strong>Austin, TX</strong><br>
+🕙 Time: <strong>10:43 AM EST</strong><br>
+💻 Device: <strong>Windows PC / Chrome</strong><br><br>
+If this was you, no action is needed.<br><br>
+If you don't recognise this sign-in, please <a href="#">secure your account here</a>.<br><br>
+Bank of America Security`,
+    verdict: "phish",
+    explanation: "Even though the sender says '@bankofamerica.com', the greeting 'Dear Account Holder' instead of your real name is a red flag. Real bank security alerts include your name. If you ever get a message like this, go directly to the bank's website by typing it in yourself — never click the link.",
+    flags: [
+      { bad: true, text: "'Dear Account Holder' — your bank knows and uses your real name" },
+      { bad: true, text: "Link in a security alert — banks tell you to go to their website directly" },
+      { bad: false, text: "Domain looks correct, but scammers can spoof the 'From' field" },
+      { bad: true, text: "Safe rule: always navigate to your bank directly, never via email links" }
+    ]
+  },
+  {
+    from: "newsletter@nationalgeographic.com",
+    subject: "This week: The Secret Lives of Deep-Sea Creatures 🐙",
+    date: "Today, 8:00 AM",
+    body: `Hello Reader,<br><br>
+This week in <strong>National Geographic</strong>:<br><br>
+🐙 <strong>Deep-sea creatures that glow in the dark</strong> — and why they do it<br>
+🌊 New footage from 3,000 metres below the Pacific<br>
+🦈 The shark species we almost missed<br><br>
+<a href="#">→ Read This Week's Stories</a><br><br>
+You're receiving this because you subscribed to Nat Geo Weekly.<br>
+<a href="#">Unsubscribe</a><br><br>
+© National Geographic`,
+    verdict: "legit",
+    explanation: "This is a legitimate newsletter email. It's sent from nationalgeographic.com, contains no urgency or threats, doesn't ask for personal information, and includes an unsubscribe option — which is required by law for real marketing emails.",
+    flags: [
+      { bad: false, text: "Sent from the real nationalgeographic.com domain" },
+      { bad: false, text: "No urgency, no threats, no requests for personal data" },
+      { bad: false, text: "Includes a legal unsubscribe link — required for real newsletters" },
+      { bad: false, text: "Content is informational, not trying to steal anything" }
+    ]
+  }
+];
+
+const tips = [
+  "Look closely at the sender's email address — scammers use addresses that look almost right.",
+  "Urgency is a weapon. If an email says 'Act now or lose access', slow down and think.",
+  "Real companies never ask for your password or full bank details via email.",
+  "Hover over links (don't click!) to see where they actually go.",
+  "Poor spelling or grammar is often a sign of a phishing attempt.",
+  "If in doubt, go directly to the website by typing it in your browser.",
+  "Even if an email looks real, always ask: was I expecting this?"
+];
+
+let current = 0;
+let score = 0;
+let missed = 0;
+let answered = false;
+
+function shuffle(arr) {
+  return [...arr].sort(() => Math.random() - 0.5);
+}
+
+const shuffled = shuffle(emails);
+
+function loadEmail() {
+  const e = shuffled[current];
+  document.getElementById('emailFrom').textContent = e.from;
+  document.getElementById('emailSubject').textContent = e.subject;
+  document.getElementById('emailDate').textContent = e.date;
+  document.getElementById('emailBody').innerHTML = e.body;
+  document.getElementById('questionDisplay').textContent = `${current + 1} / ${shuffled.length}`;
+  document.getElementById('progressBar').style.width = `${(current / shuffled.length) * 100}%`;
+  document.getElementById('tipText').textContent = tips[current % tips.length];
+
+  // Reset UI
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback';
+  document.getElementById('nextBtn').className = 'next-btn';
+  document.getElementById('btnPhish').disabled = false;
+  document.getElementById('btnLegit').disabled = false;
+  answered = false;
+}
+
+function answer(choice) {
+  if (answered) return;
+  answered = true;
+
+  const e = shuffled[current];
+  const correct = choice === e.verdict;
+
+  document.getElementById('btnPhish').disabled = true;
+  document.getElementById('btnLegit').disabled = true;
+
+  if (correct) score++;
+  else missed++;
+
+  document.getElementById('scoreDisplay').textContent = score;
+  document.getElementById('missedDisplay').textContent = missed;
+
+  const fb = document.getElementById('feedback');
+  fb.className = `feedback show ${correct ? 'correct' : 'wrong'}`;
+
+  document.getElementById('feedbackTitle').innerHTML = correct
+    ? '✅ Correct! Good eye.'
+    : `❌ Not quite — this was a ${e.verdict === 'phish' ? 'PHISHING' : 'LEGITIMATE'} email.`;
+
+  document.getElementById('feedbackText').innerHTML = e.explanation;
+
+  const flagsEl = document.getElementById('redFlags');
+  flagsEl.innerHTML = e.flags.map(f => `
+    <div class="flag-item">
+      <span class="flag-icon ${f.bad ? '' : 'good'}">${f.bad ? '⚠️' : '✔️'}</span>
+      <span>${f.text}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('nextBtn').className = 'next-btn show';
+  document.getElementById('nextBtn').textContent = current + 1 < shuffled.length ? 'Next Email →' : 'See Results →';
+}
+
+function nextEmail() {
+  current++;
+  if (current >= shuffled.length) {
+    showResults();
+  } else {
+    document.getElementById('emailCard').style.animation = 'none';
+    requestAnimationFrame(() => {
+      document.getElementById('emailCard').style.animation = '';
+      loadEmail();
+    });
+  }
+}
+
+function showResults() {
+  document.getElementById('gameArea').style.display = 'none';
+  const results = document.getElementById('results');
+  results.className = 'results show';
+
+  const pct = Math.round((score / shuffled.length) * 100);
+  let emoji, title, msg;
+
+  if (pct === 100) {
+    emoji = '🏆'; title = 'Perfect Score!';
+    msg = 'You spotted every single phishing email. You\'re a cybersecurity natural!';
+  } else if (pct >= 70) {
+    emoji = '🛡️'; title = 'Well Done!';
+    msg = 'You caught most of the scams. A little more practice and you\'ll be unstoppable.';
+  } else if (pct >= 40) {
+    emoji = '🔍'; title = 'Keep Practicing!';
+    msg = 'Phishing emails are sneaky. Review the red flags and try again — you\'ll improve fast.';
+  } else {
+    emoji = '📚'; title = 'Time to Learn!';
+    msg = 'Don\'t worry — everyone starts somewhere. The key clues are in the email addresses and urgency tactics.';
+  }
+
+  document.getElementById('resultsEmoji').textContent = emoji;
+  document.getElementById('resultsTitle').textContent = title;
+  document.getElementById('resultsScore').textContent = `${score} / ${shuffled.length}`;
+  document.getElementById('resultsMsg').textContent = msg;
+}
+
+function restart() {
+  current = 0; score = 0; missed = 0;
+  shuffled.sort(() => Math.random() - 0.5);
+  document.getElementById('results').className = 'results';
+  document.getElementById('gameArea').style.display = 'block';
+  document.getElementById('scoreDisplay').textContent = '0';
+  document.getElementById('missedDisplay').textContent = '0';
+  loadEmail();
+}
+
+loadEmail();
+</script>
+</body>
+</html>
